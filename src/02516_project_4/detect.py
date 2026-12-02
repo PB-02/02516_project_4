@@ -17,7 +17,7 @@ import torch
 sys.path.insert(0, os.path.dirname(__file__))
 from dataset import IMAGE_DIR, get_train_val_test, load_dataframe  # noqa: E402
 from proposals import FIG_DIR, OUT_DIR, box_iou, load_proposals  # noqa: E402
-from rcnn import MIN_PROPOSAL_SIDE, ProposalClassifier, crop_box, decode, load_images, predict_crops  # noqa: E402
+from rcnn import MIN_PROPOSAL_SIDE, ProposalClassifier, crop_box, load_images, predict_crops  # noqa: E402
 
 K = 2000
 MODEL_PATH = os.path.join(OUT_DIR, "rcnn_resnet50.pt")
@@ -58,13 +58,12 @@ def infer(splits, workers):
         per_image = {f: select_proposals(props[f]) for f in df.filename}
         items = [(f, b) for f in df.filename for b in per_image[f]]
         loader = torch.utils.data.DataLoader(ImageCrops(images, items), batch_size=256, num_workers=workers)
-        scores, deltas = predict_crops(model, loader, device)
+        scores = predict_crops(model, loader, device)
         out, start = {}, 0
         for f in df.filename:
             n = len(per_image[f])
             out[f"{f}/boxes"] = per_image[f]
             out[f"{f}/scores"] = scores[start:start + n]
-            out[f"{f}/deltas"] = deltas[start:start + n]
             start += n
         np.savez_compressed(raw_path(split), **out)
         print(f"[{split}] scored {len(items)} proposals from {len(df)} images -> {raw_path(split)}", flush=True)
@@ -73,7 +72,7 @@ def infer(splits, workers):
 def load_raw(split):
     data = np.load(raw_path(split))
     files = sorted({k.rsplit("/", 1)[0] for k in data.files})
-    return {f: {k: data[f"{f}/{k}"] for k in ("boxes", "scores", "deltas")} for f in files}
+    return {f: {k: data[f"{f}/{k}"] for k in ("boxes", "scores")} for f in files}
 
 
 # --------------------------------------------------------------------------- NMS
@@ -127,28 +126,18 @@ def average_precision(detections, gt_boxes, iou_threshold=0.5):
     return ap, precision, recall
 
 
-def make_detections(raw, use_regression, nms_threshold, score_threshold=0.0, max_per_image=100):
+def make_detections(raw, nms_threshold):
+    """All scored proposals of every image, after NMS (nms_threshold=None: no NMS)."""
     dets = {}
     for f, r in raw.items():
-        boxes = decode(r["boxes"].astype(np.float32), r["deltas"].copy()) if use_regression else r["boxes"].astype(np.float32)
-        scores = r["scores"]
-        keep = scores >= score_threshold
-        boxes, scores = boxes[keep], scores[keep]
-        if nms_threshold is not None:
-            idx = nms(boxes, scores, nms_threshold)
-        else:
-            idx = np.argsort(-scores)
-        idx = idx[:max_per_image] if max_per_image else idx
+        boxes, scores = r["boxes"].astype(np.float32), r["scores"]
+        idx = nms(boxes, scores, nms_threshold) if nms_threshold is not None else np.argsort(-scores)
         dets[f] = (boxes[idx], scores[idx])
     return dets
 
 
 def flat(dets):
     return [(f, s, b) for f, (bs, ss) in dets.items() for b, s in zip(bs, ss)]
-
-
-def coco_style_ap(dets, gt):
-    return float(np.mean([average_precision(flat(dets), gt, t)[0] for t in np.arange(0.5, 0.96, 0.05)]))
 
 
 def evaluate():
@@ -170,19 +159,23 @@ def evaluate():
         ref = torchvision.ops.nms(torch.from_numpy(b), torch.from_numpy(s.astype(np.float32)), 0.5).numpy()
         assert np.array_equal(np.sort(ours), np.sort(ref)), f"NMS mismatch on {f}"
     print("NMS check: identical to torchvision.ops.nms on 10 test images")
+    # AP check on the example from the lecture: TP, TP, FP, FP, TP with 3 GT boxes -> (1 + 1 + 0.6) / 3
+    ex_gt = {"a": np.array([[0, 0, 10, 10], [20, 0, 30, 10], [40, 0, 50, 10]], float)}
+    ex = [("a", s, np.array(b, float)) for s, b in ((.99, [0, 0, 10, 10]), (.95, [20, 0, 30, 10]),
+          (.90, [100, 100, 110, 110]), (.50, [200, 200, 210, 210]), (.10, [40, 0, 50, 10]))]
+    results["lecture_example_ap"] = average_precision(ex, ex_gt)[0]
+    print(f"AP on the lecture example: {results['lecture_example_ap']:.4f} (expected 0.8667)")
 
     # 1) choose the NMS IoU threshold on the validation set
     raw_val = load_raw("val")
     gt_val = {f: gt_all[f] for f in raw_val}
     val_rows = []
-    for reg in (False, True):
-        for thr in (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7):
-            ap = average_precision(flat(make_detections(raw_val, reg, thr)), gt_val, 0.5)[0]
-            val_rows.append({"regression": reg, "nms": thr, "val_ap50": ap})
-            print(f"[val] regression={reg!s:5} NMS {thr:.1f}: AP@0.5 = {ap:.4f}")
+    for thr in (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7):
+        ap = average_precision(flat(make_detections(raw_val, thr)), gt_val, 0.5)[0]
+        val_rows.append({"nms": thr, "val_ap": ap})
+        print(f"[val] NMS {thr:.1f}: AP = {ap:.4f}")
     results["val_nms_sweep"] = val_rows
-    best = {reg: max((r for r in val_rows if r["regression"] == reg), key=lambda r: r["val_ap50"])["nms"]
-            for reg in (False, True)}
+    best = max(val_rows, key=lambda r: r["val_ap"])["nms"]
     print(f"best NMS threshold on val: {best}")
 
     # 2) test set: variants
@@ -190,25 +183,16 @@ def evaluate():
     # upper bound: fraction of test GT boxes reachable by any of the K proposals
     reach = np.concatenate([box_iou(raw_test[f]["boxes"], gt_test[f]).max(0) for f in raw_test])
     results["test_proposal_recall@0.5"] = float((reach >= 0.5).mean())
-    variants = {
-        "no NMS, no box regression": (False, None, None),
-        f"NMS {best[False]}, no box regression": (False, best[False], 100),
-        f"NMS {best[True]}, no box regression": (False, best[True], 100),
-        f"NMS {best[True]}, with box regression": (True, best[True], 100),
-    }
+    variants = {"no NMS": None, f"NMS {best}": best}
     fig, ax = plt.subplots(figsize=(5.5, 4.2))
     results["test"] = {}
-    for name, (reg, thr, max_n) in variants.items():
-        dets = make_detections(raw_test, reg, thr, max_per_image=max_n)
-        ap50, prec, rec = average_precision(flat(dets), gt_test, 0.5)
-        ap75 = average_precision(flat(dets), gt_test, 0.75)[0]
-        apcoco = coco_style_ap(dets, gt_test)
+    for name, thr in variants.items():
+        dets = make_detections(raw_test, thr)
+        ap, prec, rec = average_precision(flat(dets), gt_test, 0.5)
         n_det = sum(len(v[1]) for v in dets.values())
-        results["test"][name] = {"AP50": ap50, "AP75": ap75, "AP50:95": apcoco, "max_recall": float(rec[-1]),
-                                 "detections_per_image": n_det / len(dets)}
-        print(f"[test] {name:40s} AP@0.5 {ap50:.4f}  AP@0.75 {ap75:.4f}  AP@[.5:.95] {apcoco:.4f}  "
-              f"max recall {rec[-1]:.3f}  dets/img {n_det / len(dets):.0f}")
-        ax.plot(rec, prec, label=f"{name} (AP={ap50:.3f})")
+        results["test"][name] = {"AP": ap, "max_recall": float(rec[-1]), "detections_per_image": n_det / len(dets)}
+        print(f"[test] {name:10s} AP {ap:.4f}  max recall {rec[-1]:.3f}  dets/img {n_det / len(dets):.0f}")
+        ax.plot(rec, prec, label=f"{name} (AP={ap:.3f})")
     ax.set_xlabel("recall")
     ax.set_ylabel("precision")
     ax.set_xlim(0, 1)
@@ -222,8 +206,8 @@ def evaluate():
         json.dump(results, f, indent=1)
     print(f"Saved {OUT_DIR}/detection_results.json and {FIG_DIR}/test_pr_curve.png")
 
-    # 3) qualitative examples (final model: regression + val-chosen NMS), score >= 0.5
-    show_detections(make_detections(raw_test, True, best[True]), gt_test, os.path.join(FIG_DIR, "test_detections.png"))
+    # 3) qualitative examples (val-chosen NMS), score >= 0.5
+    show_detections(make_detections(raw_test, best), gt_test, os.path.join(FIG_DIR, "test_detections.png"))
 
 
 def show_detections(dets, gt, out_path, files=None, score_threshold=0.5):

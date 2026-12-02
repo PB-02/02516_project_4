@@ -1,10 +1,10 @@
 # Fdb version 4
-["pdflatex"] 1796223236.12207 "report.tex" "report.pdf" "report" 1796223238.50469 0
+["pdflatex"] 1796224402.42203 "report.tex" "report.pdf" "report" 1796224404.60144 0
   "../figures/gt_examples.png" 1796223145.09662 1674765 0b0a7d788c0dbb34f1214e79152bea9f ""
-  "../figures/labeled_proposals_example.png" 1796223166.1693 1005902 91929797ed0c15d292310c9df5428358 ""
+  "../figures/labeled_proposals_example.png" 1796223682.1737 1005902 91929797ed0c15d292310c9df5428358 ""
   "../figures/proposal_recall.png" 1796223154.10807 132741 ae5619ce05449b2dc13676ae62d3d8ab ""
-  "../figures/test_detections.png" 1796223232.3876 1230979 a15a5452b9e2439f0a33e0214fca805b ""
-  "../figures/test_pr_curve.png" 1796223130.1566 77023 f23b7d210de9cdc63d09da35e86b9d92 ""
+  "../figures/test_detections.png" 1796224356.73184 1212546 098804df5af3f07b35e78b3f9b1f16b2 ""
+  "../figures/test_pr_curve.png" 1796224355.49953 39875 669b2d478e224fb9ae1f8e850ca6545d ""
   "/appl9/latex/TexLive24/texmf-dist/fonts/enc/dvips/base/8r.enc" 1165713224 4850 80dc9bab7f31fb78a000ccfed0e27cab ""
   "/appl9/latex/TexLive24/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/appl9/latex/TexLive24/texmf-dist/fonts/tfm/adobe/courier/pcrr7t.tfm" 1136768653 960 379cc0019370a9e0208a0a3f949f847a ""
@@ -128,9 +128,9 @@
   "/appl9/latex/TexLive24/texmf-var/web2c/pdftex/pdflatex.fmt" 1721262098 8239449 0a4344955107e091bfd5e0ea8cdda83b ""
   "/appl9/latex/TexLive24/texmf.cnf" 1721261922.93771 496 01ab80fa0036a81d2df86fb0ac70c709 ""
   "cvpr.sty" 1795623671.74629 17883 1d4a2955ed208d020562de40adf6dc86 ""
-  "report.aux" 1796223238.35115 4101 abe1f2ed89a990b92b2e322687d5c358 "pdflatex"
-  "report.out" 1796223238.35317 866 45e170393b8c7361f42fef6c5a8a54c8 "pdflatex"
-  "report.tex" 1796223221.14138 11611 b4b7952a1de299a04868f241e05e4985 ""
+  "report.aux" 1796224404.45186 4065 91006e8beff946178e36ae8d0dc1137d "pdflatex"
+  "report.out" 1796224404.45388 866 45e170393b8c7361f42fef6c5a8a54c8 "pdflatex"
+  "report.tex" 1796224399.84691 11647 a918ae02baac3e56b90231760265ca16 ""
   (generated)
   "report.aux"
   "report.log"

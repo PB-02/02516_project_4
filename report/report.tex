@@ -62,28 +62,28 @@ We evaluate the proposals on the training images with two measures from the lect
 \end{figure*}
 
 \noindent\textbf{Labelling.}
-Each proposal $A$ is labelled using its largest IoU with a GT box, as in the lecture: if $\max_i \text{IoU}(A, \text{GT}_i) < k_1$ it is \emph{background}, and if it is $\ge k_2$ it is \emph{pothole}. We use $k_1=0.3$ and $k_2=0.5$. Proposals in between are not used, and the GT boxes are added as extra pothole examples. On the training images this gives 31\,723 pothole and 801\,480 background proposals (\cref{fig:labels}), so there are about 25 times more background than pothole proposals.
+Each proposal $A$ is labelled using its largest IoU with a GT box, as in the lecture: if $\max_i \text{IoU}(A, \text{GT}_i) < k_1$ it is \emph{background}, and if it is $\ge k_2$ it is \emph{pothole}. We use $k_1=0.3$ and $k_2=0.5$. Proposals in between are not used. On the 538 training images this gives 30\,326 pothole and 801\,480 background proposals (\cref{fig:labels}), so there are about 26 times more background than pothole proposals.
 
-\begin{figure}[t]
+\begin{figure}[b]
 \centering
 \includegraphics[width=0.85\linewidth]{labeled_proposals_example.png}
-\caption{A training image with GT (green), proposals labelled as pothole (yellow) and 40 of the 1400 background proposals (red).}
+\caption{A training image with GT (green), proposals labelled as pothole (yellow) and 40 of its 1872 background proposals (red).}
 \label{fig:labels}
 \end{figure}
 
 %--------------------------------------------------------------------
 \section{Object detector (4.2)}
 \noindent\textbf{Network.}
-We fine-tune a ResNet-50 that is pretrained on ImageNet. The last layer is replaced by a layer with $N{+}1=2$ outputs (pothole and background). Each proposal is cropped from the image and resized to $224\times224$ pixels. As in R-CNN, we also add a small bounding-box regression head that predicts a correction $(t_x, t_y, t_w, t_h)$ of the proposal box, so that the box fits the pothole better. The loss is the cross-entropy for the class plus a smooth L1 loss on $(t_x, t_y, t_w, t_h)$ (an L1 distance that is quadratic close to zero), which is only used for pothole proposals.
+We fine-tune a ResNet-50 that is pretrained on ImageNet. The last layer is replaced by a layer with $N{+}1=2$ outputs (pothole and background), and the network is trained with the cross-entropy loss. Each proposal is cropped from the image and resized to $224\times224$ pixels.
 
 \noindent\textbf{Dataloader and class imbalance.}
 Because most proposals are background, a network that always says \emph{background} would already have a high accuracy. Following the lecture, we sample the proposals so that every batch has 75\% background and 25\% potholes (96 and 32 of 128). The pothole proposals are therefore seen many times, while different background proposals are drawn in every batch. We use random horizontal flips as data augmentation.
 
 \noindent\textbf{Training.}
-We train for 10 epochs of 300 batches with AdamW (Adam with weight decay $10^{-4}$), learning rate $10^{-4}$ for the pretrained layers and $10^{-3}$ for the new layers. After each epoch we evaluate on the validation set and keep the best model. The validation results stop improving after about 4 epochs.
+We train for 10 epochs of 300 batches with Adam and learning rate $10^{-4}$. After each epoch we compute the loss on the validation set (all pothole and 15\,000 random background proposals) and keep the model from the epoch with the lowest validation loss (epoch 2). After epoch 2 the training loss keeps decreasing while the validation loss increases, so longer training mainly overfits.
 
 \noindent\textbf{Classification results.}
-\cref{tab:cls} shows the classification results on all validation proposals (3\,794 pothole and 82\,080 background). The accuracy is 98.7\%, but this number is misleading because of the class imbalance: always predicting background gives 95.6\% on the validation proposals. We therefore also report recall and precision for the pothole class. The network finds 86\% of the pothole proposals, and 84\% of the proposals it calls pothole are correct. Only 0.7\% of the background proposals are wrongly classified, but with about 1400 background proposals per image this is still around 10 wrong boxes per image.
+\cref{tab:cls} shows the classification results on all validation proposals (3\,632 pothole and 82\,080 background). The accuracy is 97.0\%, but this number is misleading because of the class imbalance: always predicting background gives 95.8\% on the validation proposals. We therefore also report recall and precision for the pothole class. The network finds 85\% of the pothole proposals, but only 60\% of the proposals it calls pothole are correct. Only 2.5\% of the background proposals are wrongly classified, but with about 1500 background proposals per image this is still around 35 wrong boxes per image. The low precision is a direct effect of the class imbalance.
 
 \begin{table}[t]
 \centering
@@ -92,7 +92,7 @@ We train for 10 epochs of 300 batches with AdamW (Adam with weight decay $10^{-4
 \toprule
 Accuracy & Pothole recall & Pothole precision & Background recall \\
 \midrule
-0.987 & 0.861 & 0.844 & 0.993 \\
+0.970 & 0.850 & 0.602 & 0.975 \\
 \bottomrule
 \end{tabular}
 \caption{Classification of the validation proposals (score threshold 0.5).}
@@ -102,10 +102,10 @@ Accuracy & Pothole recall & Pothole precision & Background recall \\
 %--------------------------------------------------------------------
 \section{Testing the detector (4.3)}
 \noindent\textbf{Applying the CNN.}
-For each test image, the CNN scores the 2000 proposals with the probability of \emph{pothole}, and the boxes are corrected with the regression output.
+For each test image, the CNN gives each of the 2000 proposals a score, which is the softmax probability of \emph{pothole}.
 
 \noindent\textbf{NMS.}
-Many proposals cover the same pothole and all get a high score. We implemented NMS as in the lecture: (1) select the remaining box with the highest score, (2) remove all lower-scoring boxes with IoU $>$ threshold to it, (3) repeat while boxes remain. We checked that our implementation gives the same output as \texttt{torchvision.ops.nms}. The NMS threshold was chosen on the validation images by trying values from 0.1 to 0.7. The best value was 0.4 with box regression and 0.2 without. After NMS we keep at most the 100 highest-scoring boxes per image.
+Many proposals cover the same pothole and all get a high score. We implemented NMS as in the lecture: (1) select the remaining box with the highest score, (2) remove all lower-scoring boxes with IoU $>$ threshold to it, (3) repeat while boxes remain. We checked that our implementation gives the same output as \texttt{torchvision.ops.nms}. The NMS threshold was chosen on the validation images by trying values from 0.1 to 0.7. The best value was 0.1 (validation AP 0.497), the lowest value we tried; the AP decreases steadily for higher thresholds (0.454 at 0.4, 0.197 at 0.7).
 
 \noindent\textbf{Average Precision.}
 We implemented AP as in the lecture. All detections on the test images are sorted by score. Going through the list, a detection is a true positive if it matches a GT box with IoU $\ge 0.5$, and that GT box is then removed; otherwise it is a false positive. After each detection we compute
@@ -118,10 +118,8 @@ $\text{Precision}=\frac{TP}{TP+FP}$ and $\text{Recall}=\frac{TP}{TP+FN}$, which 
 \toprule
 Method & AP & Max recall & Boxes/img \\
 \midrule
-No NMS & 0.067 & 0.922 & 1568 \\
-NMS 0.2 & 0.585 & 0.749 & 99 \\
-NMS 0.4 & 0.538 & 0.849 & 100 \\
-NMS 0.4 + box regression & \textbf{0.659} & 0.888 & 100 \\
+No NMS & 0.056 & 0.922 & 1568 \\
+NMS 0.1 & \textbf{0.441} & 0.659 & 132 \\
 \bottomrule
 \end{tabular}
 \caption{Detection results on the test set (67 images, 179 potholes), AP at IoU 0.5. Max recall is the recall at the last point of the precision-recall curve, \ie when all detections are used.}
@@ -138,19 +136,19 @@ NMS 0.4 + box regression & \textbf{0.659} & 0.888 & 100 \\
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{test_detections.png}
-\caption{Test detections of the final detector after NMS with score $\ge 0.5$ (red, dashed) and GT (green).}
+\caption{Test detections after NMS 0.1 with score $\ge 0.5$ (red, dashed) and GT (green).}
 \label{fig:det}
 \end{figure}
 
 \noindent\textbf{Results.}
-\cref{tab:ap} and \cref{fig:pr} show the results on the test set. Without NMS the AP is only 0.067. Each pothole is covered by many high-scoring boxes, but only one of them can match the GT box, and the rest count as false positives. NMS removes most of these duplicates and raises the AP to 0.585. The max recall drops from 0.922 to 0.749, because a low NMS threshold also removes boxes on potholes that lie close to each other. At the same NMS threshold of 0.4, box regression raises the AP from 0.538 to 0.659, because the corrected boxes fit the potholes better and more of them reach IoU 0.5.
+\cref{tab:ap} and \cref{fig:pr} show the results on the test set. Without NMS the AP is only 0.056. Each pothole is covered by many high-scoring boxes, but only one of them can match the GT box, and the rest count as false positives. NMS removes most of these duplicates and raises the AP to 0.441. The max recall drops from 0.922 to 0.659, because the low NMS threshold also removes boxes on potholes that lie close to each other, and because the box that survives NMS is not always the one that overlaps the pothole best. The precision-recall curve (\cref{fig:pr}) shows high precision for the most confident detections, but it drops quickly after about 30\% recall.
 
 \noindent\textbf{Discussion.}
-\cref{fig:det} shows some test detections. The most common errors are: (1) regions that look like potholes, such as repaired asphalt or cracks, get a high score; (2) in large potholes, small boxes inside the pothole have a low IoU with the box around the whole pothole, so NMS does not remove them and they count as false positives; and (3) potholes that are not covered by any proposal cannot be found. The test set is small (179 potholes), so small differences in AP should not be over-interpreted.
+\cref{fig:det} shows some test detections. The most common errors are: (1) regions that look like potholes, such as repaired asphalt or cracks, and sometimes even regions outside the road, get a high score; (2) in large potholes, small boxes inside the pothole have a low IoU with the box around the whole pothole, so NMS does not remove them and they count as false positives; and (3) potholes that are not covered by any proposal cannot be found. The best NMS threshold was the lowest value we tried, so very aggressive suppression works best here; this suggests that the classifier gives high scores to many boxes that only partly cover a pothole. The test set is small (179 potholes), so small differences in AP should not be over-interpreted.
 
 %--------------------------------------------------------------------
 \section{Conclusion}
-Selective Search in quality mode with 2000 proposals per image covers 92\% of the potholes. A pretrained ResNet-50, trained with 75\% background and 25\% pothole proposals per batch, finds 86\% of the pothole proposals on the validation set. NMS is necessary for the detector to work (test AP 0.067 $\to$ 0.585), and with box regression the final detector reaches an AP of 0.659.
+Selective Search in quality mode with 2000 proposals per image covers 92\% of the potholes. A pretrained ResNet-50, trained with 75\% background and 25\% pothole proposals per batch, finds 85\% of the pothole proposals on the validation set, but with a precision of only 60\% because of the many background proposals. NMS is necessary for the detector to work and raises the test AP from 0.056 to 0.441.
 
 %--------------------------------------------------------------------
 \section{Use of AI}

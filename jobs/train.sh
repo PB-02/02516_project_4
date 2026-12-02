@@ -10,3 +10,4 @@
 #BSUB -e logs/rcnn_train_%J.err
 cd ~/02516_project_4
 .venv/bin/python src/02516_project_4/train.py "$@"
+.venv/bin/python src/02516_project_4/detect.py infer --split val test

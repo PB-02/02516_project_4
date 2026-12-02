@@ -193,6 +193,7 @@ def evaluate():
     variants = {
         "no NMS, no box regression": (False, None, None),
         f"NMS {best[False]}, no box regression": (False, best[False], 100),
+        f"NMS {best[True]}, no box regression": (False, best[True], 100),
         f"NMS {best[True]}, with box regression": (True, best[True], 100),
     }
     fig, ax = plt.subplots(figsize=(5.5, 4.2))
@@ -207,14 +208,13 @@ def evaluate():
                                  "detections_per_image": n_det / len(dets)}
         print(f"[test] {name:40s} AP@0.5 {ap50:.4f}  AP@0.75 {ap75:.4f}  AP@[.5:.95] {apcoco:.4f}  "
               f"max recall {rec[-1]:.3f}  dets/img {n_det / len(dets):.0f}")
-        ax.plot(rec, prec, label=f"{name} (AP50={ap50:.3f})")
+        ax.plot(rec, prec, label=f"{name} (AP={ap50:.3f})")
     ax.set_xlabel("recall")
     ax.set_ylabel("precision")
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1.02)
     ax.grid(alpha=0.3)
-    ax.legend(fontsize=7, loc="lower left")
-    ax.set_title("Test set precision-recall (IoU 0.5)")
+    ax.legend(fontsize=9, loc="lower left")
     fig.tight_layout()
     fig.savefig(os.path.join(FIG_DIR, "test_pr_curve.png"), dpi=150)
 
@@ -231,23 +231,21 @@ def show_detections(dets, gt, out_path, files=None, score_threshold=0.5):
     from matplotlib.patches import Rectangle
     from PIL import Image
 
-    files = files or sorted(dets)[:6]
-    fig, axes = plt.subplots(2, 3, figsize=(15, 8))
+    files = files or sorted(dets)[:4]
+    fig, axes = plt.subplots(2, 2, figsize=(9, 7))
     for ax, f in zip(axes.ravel(), files):
         ax.imshow(Image.open(os.path.join(IMAGE_DIR, f)).convert("RGB"))
         for x1, y1, x2, y2 in gt[f]:
-            ax.add_patch(Rectangle((x1, y1), x2 - x1, y2 - y1, fill=False, edgecolor="lime", linewidth=2))
+            ax.add_patch(Rectangle((x1, y1), x2 - x1, y2 - y1, fill=False, edgecolor="lime", linewidth=3))
         boxes, scores = dets[f]
         for (x1, y1, x2, y2), s in zip(boxes, scores):
             if s < score_threshold:
                 continue
-            ax.add_patch(Rectangle((x1, y1), x2 - x1, y2 - y1, fill=False, edgecolor="red", linewidth=1.5, linestyle="--"))
-            ax.text(x1, y1 - 2, f"{s:.2f}", color="white", fontsize=7, bbox=dict(facecolor="red", pad=0.5, lw=0))
-        ax.set_title(f, fontsize=9)
+            ax.add_patch(Rectangle((x1, y1), x2 - x1, y2 - y1, fill=False, edgecolor="red", linewidth=2.5, linestyle="--"))
+            ax.text(x1, y1 - 2, f"{s:.2f}", color="white", fontsize=11, bbox=dict(facecolor="red", pad=0.5, lw=0))
         ax.axis("off")
-    fig.suptitle("Test detections after NMS (red, score >= 0.5) and ground truth (green)")
-    fig.tight_layout()
-    fig.savefig(out_path, dpi=120)
+    fig.tight_layout(pad=0.2)
+    fig.savefig(out_path, dpi=120, bbox_inches="tight", pad_inches=0.02)
     print(f"Saved {out_path}")
 
 

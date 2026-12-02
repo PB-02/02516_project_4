@@ -112,7 +112,8 @@ def evaluate(modes):
     import matplotlib.pyplot as plt
 
     train_df, _ = get_splits()
-    fig, axes = plt.subplots(1, 3, figsize=(16, 4.5))
+    plt.rcParams.update({"font.size": 11})
+    fig, axes = plt.subplots(1, 3, figsize=(10, 3))
     for mode in modes:
         if not os.path.exists(proposals_path(mode)):
             print(f"skipping {mode}: {proposals_path(mode)} not found")
@@ -133,14 +134,14 @@ def evaluate(modes):
         axes[2].plot(KS, mabo, marker=".", label=f"SS {mode}")
     for ax, title in zip(axes, ["Recall @ IoU 0.5", "Recall @ IoU 0.7", "MABO"]):
         ax.set_xscale("log")
-        ax.set_xlabel("number of proposals per image (k)")
+        ax.set_xlabel("proposals per image (k)")
         ax.set_title(title)
         ax.set_ylim(0, 1)
         ax.grid(alpha=0.3)
         ax.legend()
     fig.tight_layout()
     os.makedirs(FIG_DIR, exist_ok=True)
-    fig.savefig(os.path.join(FIG_DIR, "proposal_recall.png"), dpi=130)
+    fig.savefig(os.path.join(FIG_DIR, "proposal_recall.png"), dpi=200)
     print(f"\nSaved {FIG_DIR}/proposal_recall.png")
 
 

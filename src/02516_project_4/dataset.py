@@ -113,17 +113,16 @@ def show_examples(df, n=6, out_path="figures/gt_examples.png", seed=0):
     sample = df.sample(n=n, random_state=seed)
     cols = 3
     rows = int(np.ceil(n / cols))
-    fig, axes = plt.subplots(rows, cols, figsize=(5 * cols, 4 * rows))
+    fig, axes = plt.subplots(rows, cols, figsize=(4 * cols, 3 * rows))
     for ax, (_, row) in zip(axes.ravel(), sample.iterrows()):
         ax.imshow(Image.open(row["image_path"]).convert("RGB"))
         for x1, y1, x2, y2 in row["boxes"]:
             ax.add_patch(Rectangle((x1, y1), x2 - x1, y2 - y1, fill=False, edgecolor="lime", linewidth=2))
-        ax.set_title(f"{row['filename']} ({row['n_boxes']} potholes)")
     for ax in axes.ravel():
         ax.axis("off")
-    fig.tight_layout()
+    fig.tight_layout(pad=0.2)
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
-    fig.savefig(out_path, dpi=120)
+    fig.savefig(out_path, dpi=120, bbox_inches="tight", pad_inches=0.02)
     print(f"Saved {out_path}")
 
 

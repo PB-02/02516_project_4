@@ -97,13 +97,12 @@ def show_example(labeled, filename, out_path, n_bg=40, seed=0):
     bg = s[s.label == 0].sample(n=min(n_bg, (s.label == 0).sum()), random_state=seed)
     fig, ax = plt.subplots(figsize=(7, 5))
     ax.imshow(Image.open(os.path.join(IMAGE_DIR, filename)).convert("RGB"))
-    for rows, color, lw in ((bg, "red", 0.8), (s[(s.label == 1) & ~s.is_gt], "yellow", 1.0), (s[s.is_gt], "lime", 2.5)):
+    for rows, color, lw in ((bg, "red", 1.0), (s[(s.label == 1) & ~s.is_gt], "yellow", 1.5), (s[s.is_gt], "lime", 3)):
         for r in rows.itertuples():
             ax.add_patch(Rectangle((r.x1, r.y1), r.x2 - r.x1, r.y2 - r.y1, fill=False, edgecolor=color, linewidth=lw))
-    ax.set_title(f"{filename}\nGT (green), pothole (yellow), {len(bg)} sampled background (red)", fontsize=10)
     ax.axis("off")
-    fig.tight_layout()
-    fig.savefig(out_path, dpi=130)
+    fig.tight_layout(pad=0)
+    fig.savefig(out_path, dpi=130, bbox_inches="tight", pad_inches=0)
     print(f"Saved {out_path}")
 
 

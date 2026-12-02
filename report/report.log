@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2024.7.18)  2 DEC 2026 15:38
+This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2024.7.18)  2 DEC 2026 15:53
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -490,53 +490,53 @@ LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 2
 (/appl9/latex/TexLive24/texmf-dist/tex/latex/psnfss/ot1pcr.fd
 File: ot1pcr.fd 2001/06/04 font definitions for OT1/pcr.
 )
-<../figures/gt_examples.png, id=33, 1084.05pt x 578.16pt>
+<../figures/gt_examples.png, id=33, 865.43324pt x 432.4155pt>
 File: ../figures/gt_examples.png Graphic file (type png)
 <use ../figures/gt_examples.png>
 Package pdftex.def Info: ../figures/gt_examples.png  used on input line 42.
-(pdftex.def)             Requested size: 237.13594pt x 126.47218pt.
+(pdftex.def)             Requested size: 237.13594pt x 118.48245pt.
 
 
-<../figures/proposal_recall.png, id=36, 1156.32pt x 325.215pt>
+<../figures/proposal_recall.png, id=36, 722.7pt x 216.81pt>
 File: ../figures/proposal_recall.png Graphic file (type png)
 <use ../figures/proposal_recall.png>
 Package pdftex.def Info: ../figures/proposal_recall.png  used on input line 59.
 
-(pdftex.def)             Requested size: 237.13594pt x 66.6943pt.
-<../figures/labeled_proposals_example.png, id=38, 505.89pt x 361.35pt>
+(pdftex.def)             Requested size: 422.33084pt x 126.69934pt.
+<../figures/labeled_proposals_example.png, id=38, 505.89pt x 336.88939pt>
 File: ../figures/labeled_proposals_example.png Graphic file (type png)
 <use ../figures/labeled_proposals_example.png>
 Package pdftex.def Info: ../figures/labeled_proposals_example.png  used on inpu
 t line 69.
-(pdftex.def)             Requested size: 142.283pt x 101.62944pt.
+(pdftex.def)             Requested size: 201.56699pt x 134.22903pt.
 
 
 [1{/appl9/latex/TexLive24/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/appl9/
 latex/TexLive24/texmf-dist/fonts/enc/dvips/base/8r.enc}
 
 
- <../figures/gt_examples.png> <../figures/proposal_recall.png>]
+ <../figures/gt_examples.png>]
 
-<../figures/test_pr_curve.png, id=59, 397.485pt x 303.534pt>
+<../figures/test_pr_curve.png, id=58, 397.485pt x 303.534pt>
 File: ../figures/test_pr_curve.png Graphic file (type png)
 <use ../figures/test_pr_curve.png>
-Package pdftex.def Info: ../figures/test_pr_curve.png  used on input line 132.
-(pdftex.def)             Requested size: 189.70947pt x 144.87024pt.
-<../figures/test_detections.png, id=60, 1084.05pt x 578.16pt>
+Package pdftex.def Info: ../figures/test_pr_curve.png  used on input line 133.
+(pdftex.def)             Requested size: 201.56699pt x 153.92955pt.
+<../figures/test_detections.png, id=59, 649.2255pt x 480.5955pt>
 File: ../figures/test_detections.png Graphic file (type png)
 <use ../figures/test_detections.png>
-Package pdftex.def Info: ../figures/test_detections.png  used on input line 139
+Package pdftex.def Info: ../figures/test_detections.png  used on input line 140
 .
-(pdftex.def)             Requested size: 237.13594pt x 126.47218pt.
+(pdftex.def)             Requested size: 237.13594pt x 175.5369pt.
 
 
-[2 <../figures/labeled_proposals_example.png> <../figures/test_pr_curve.png>]
+[2 <../figures/proposal_recall.png> <../figures/labeled_proposals_example.png>]
 
 
 
-[3
 
- <../figures/test_detections.png>] (./report.aux)
+[3 <../figures/test_pr_curve.png> <../figures/test_detections.png>]
+(./report.aux)
  ***********
 LaTeX2e <2024-06-01> patch level 2
 L3 programming layer <2024-05-27>
@@ -545,13 +545,13 @@ Package rerunfilecheck Info: File `report.out' has not changed.
 (rerunfilecheck)             Checksum: 45E170393B8C7361F42FEF6C5A8A54C8;866.
  ) 
 Here is how much of TeX's memory you used:
- 14572 strings out of 473584
- 240487 string characters out of 5728837
- 1947905 words of memory out of 5000000
- 37263 multiletter control sequences out of 15000+600000
- 586176 words of font info for 98 fonts, out of 8000000 for 9000
+ 14577 strings out of 473584
+ 240585 string characters out of 5728837
+ 1949905 words of memory out of 5000000
+ 37267 multiletter control sequences out of 15000+600000
+ 587860 words of font info for 100 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,9n,94p,674b,446s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,9n,94p,772b,454s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </appl9/latex/TexLive24/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb>
 </appl9/latex/TexLive24/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></a
 ppl9/latex/TexLive24/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb></appl
@@ -565,7 +565,7 @@ exmf-dist/fonts/type1/urw/courier/ucrr8a.pfb></appl9/latex/TexLive24/texmf-dist
 /fonts/type1/urw/times/utmb8a.pfb></appl9/latex/TexLive24/texmf-dist/fonts/type
 1/urw/times/utmr8a.pfb></appl9/latex/TexLive24/texmf-dist/fonts/type1/urw/times
 /utmri8a.pfb>
-Output written on report.pdf (3 pages, 7038451 bytes).
+Output written on report.pdf (3 pages, 5093176 bytes).
 PDF statistics:
  145 PDF objects out of 1000 (max. 8388607)
  102 compressed objects within 2 object streams

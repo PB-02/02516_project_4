@@ -1,10 +1,10 @@
 # Fdb version 4
-["pdflatex"] 1796222302.52874 "report.tex" "report.pdf" "report" 1796222305.11607 0
-  "../figures/gt_examples.png" 1795623671.65399 2324883 8a1e6aee7a594f22908cf8b51639689f ""
-  "../figures/labeled_proposals_example.png" 1795623671.66949 971308 a7f325763fca7904224cc39823c605d7 ""
-  "../figures/proposal_recall.png" 1795623671.67636 112032 ee87551a0dcaa192f1637eb528e315c6 ""
-  "../figures/test_detections.png" 1795623671.69816 2155176 38d7154a7457840150a28312b9da12b3 ""
-  "../figures/test_pr_curve.png" 1795623671.70647 60536 57f84d3b94f48a57a65f7ca8245c9ea2 ""
+["pdflatex"] 1796223236.12207 "report.tex" "report.pdf" "report" 1796223238.50469 0
+  "../figures/gt_examples.png" 1796223145.09662 1674765 0b0a7d788c0dbb34f1214e79152bea9f ""
+  "../figures/labeled_proposals_example.png" 1796223166.1693 1005902 91929797ed0c15d292310c9df5428358 ""
+  "../figures/proposal_recall.png" 1796223154.10807 132741 ae5619ce05449b2dc13676ae62d3d8ab ""
+  "../figures/test_detections.png" 1796223232.3876 1230979 a15a5452b9e2439f0a33e0214fca805b ""
+  "../figures/test_pr_curve.png" 1796223130.1566 77023 f23b7d210de9cdc63d09da35e86b9d92 ""
   "/appl9/latex/TexLive24/texmf-dist/fonts/enc/dvips/base/8r.enc" 1165713224 4850 80dc9bab7f31fb78a000ccfed0e27cab ""
   "/appl9/latex/TexLive24/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/appl9/latex/TexLive24/texmf-dist/fonts/tfm/adobe/courier/pcrr7t.tfm" 1136768653 960 379cc0019370a9e0208a0a3f949f847a ""
@@ -128,9 +128,9 @@
   "/appl9/latex/TexLive24/texmf-var/web2c/pdftex/pdflatex.fmt" 1721262098 8239449 0a4344955107e091bfd5e0ea8cdda83b ""
   "/appl9/latex/TexLive24/texmf.cnf" 1721261922.93771 496 01ab80fa0036a81d2df86fb0ac70c709 ""
   "cvpr.sty" 1795623671.74629 17883 1d4a2955ed208d020562de40adf6dc86 ""
-  "report.aux" 1796222304.96692 3776 f6dddf996ecb57c738863442dfaee17d "pdflatex"
-  "report.out" 1796222304.96957 866 45e170393b8c7361f42fef6c5a8a54c8 "pdflatex"
-  "report.tex" 1796222298.62263 10716 4280dd91246eb6d65878397642879267 ""
+  "report.aux" 1796223238.35115 4101 abe1f2ed89a990b92b2e322687d5c358 "pdflatex"
+  "report.out" 1796223238.35317 866 45e170393b8c7361f42fef6c5a8a54c8 "pdflatex"
+  "report.tex" 1796223221.14138 11611 b4b7952a1de299a04868f241e05e4985 ""
   (generated)
   "report.aux"
   "report.log"
